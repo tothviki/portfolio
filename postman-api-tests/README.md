@@ -1,55 +1,44 @@
 # Postman API Tests
 
-Postman/Newman API automation demo for the public Automation in Testing service.
+Postman/Newman API automation for the public Automation in Testing service.
 
-## Coverage Snapshot
-
-- 3 focused collections covering 24 unique checks across auth, booking CRUD, public API, and edge cases
-- 2 execution environments: production and local
-- JSON reports: `build/reports/postman/*-newman-report.json`
+This module contains focused Postman collections for authentication, booking
+flows, and public-site API coverage, with Gradle tasks that run them through a
+pinned Newman dependency.
 
 ## Stack
-- Focused Postman collections
-- Newman
-- Gradle wrapper tasks for portfolio-level execution
 
-## What it covers
+- Postman collections
+- Newman
+- npm
+- Gradle
+
+## Coverage Areas
+
 - Authentication
 - Booking create, read, update, partial update, and delete requests
-- Room discovery, branding, message, and health checks
-- Negative checks aligned with the Playwright API suite
-- Environment-specific execution
-- JSON report output under the module build directory
+- Room discovery, branding, messages, and health checks
+- Environment-specific execution against production or local targets
 
-## Reviewer Path
-Start with these files:
-1. `collections/booking-api-tests.postman_collection.json`
-2. `collections/authentication-api-tests.postman_collection.json`
-3. `collections/public-api-tests.postman_collection.json`
-4. `environments/production.postman_environment.json`
-5. `build.gradle`
+## Files
+
+- `collections/authentication-api-tests.postman_collection.json`
+- `collections/booking-api-tests.postman_collection.json`
+- `collections/public-api-tests.postman_collection.json`
+- `environments/production.postman_environment.json`
+- `environments/local.postman_environment.json`
+- `build.gradle`
 
 ## Run
+
 From the repository root:
 
 ```bash
 ./gradlew :postman-api-tests:postmanTest
-```
-
-Run with the local Postman environment:
-
-```bash
 ./gradlew :postman-api-tests:postmanLocalTest
 ```
 
-Select an environment by property:
-
-```bash
-./gradlew :postman-api-tests:postmanTest -PpostmanEnvironment=production
-./gradlew :postman-api-tests:postmanTest -PpostmanEnvironment=local
-```
-
-Run a focused collection:
+Run a single collection:
 
 ```bash
 ./gradlew :postman-api-tests:postmanAuthenticationTest
@@ -57,9 +46,34 @@ Run a focused collection:
 ./gradlew :postman-api-tests:postmanPublicApiTest
 ```
 
-## Files
-- `collections/authentication-api-tests.postman_collection.json`
-- `collections/booking-api-tests.postman_collection.json`
-- `collections/public-api-tests.postman_collection.json`
-- `environments/production.postman_environment.json`
-- `environments/local.postman_environment.json`
+Run a single collection against the local environment:
+
+```bash
+./gradlew :postman-api-tests:postmanAuthenticationLocalTest
+./gradlew :postman-api-tests:postmanBookingLocalTest
+./gradlew :postman-api-tests:postmanPublicApiLocalTest
+```
+
+Select the environment by Gradle property:
+
+```bash
+./gradlew :postman-api-tests:postmanTest -PpostmanEnvironment=production
+./gradlew :postman-api-tests:postmanTest -PpostmanEnvironment=local
+```
+
+## Reports
+
+JSON reports are written under:
+
+```text
+postman-api-tests/build/reports/postman/
+```
+
+The aggregated `postmanTest` task produces one report per collection.
+
+## Notes
+
+- The Gradle tasks run `npm exec -- newman ...` and install the pinned Newman
+  dependency with `npm ci` when needed.
+- This module is included in the root `apiTest`, `portfolioTest`, and `check`
+  flows.
