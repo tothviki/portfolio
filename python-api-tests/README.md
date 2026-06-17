@@ -1,17 +1,11 @@
 # Python API Tests
 
-Python + pytest API tests for the public Automation in Testing / Shady Meadows B&B demo service.
+Python + pytest API automation for the public Automation in Testing / Shady
+Meadows B&B demo service.
 
-This module mirrors the Playwright API coverage with a Python implementation. It currently contains
-33 tests covering:
-
-- smoke tests
-- CRUD flow tests
-- negative tests
-- validation tests
-- schema and contract tests
-- parametrized tests
-- unit tests for client behavior and test-data generation
+This module covers authentication, booking CRUD behavior, validation and
+negative paths, response-contract checks, and unit tests around the Python
+client and generated data.
 
 ## Stack
 
@@ -19,45 +13,49 @@ This module mirrors the Playwright API coverage with a Python implementation. It
 - pytest
 - requests
 - jsonschema
-- ruff
-- mypy
+- Ruff
+- MyPy
 
 ## Layout
 
 ```text
 python-api-tests/
-|-- README.md
+|-- python_api_tests/
+|   |-- clients/
+|   |-- config/
+|   |-- models/
+|   `-- utils/
+|-- schemas/
+|-- tests/
 |-- pyproject.toml
 |-- pytest.ini
 |-- requirements.txt
 |-- requirements-dev.txt
-|-- reports/
-|-- schemas/
-|   `-- booking_schema.json
-|-- python_api_tests/
-|   |-- clients/
-|   |   `-- booking_api_client.py
-|   |-- config/
-|   |   `-- settings.py
-|   |-- models/
-|   |   `-- booking_models.py
-|   `-- utils/
-|       |-- assertions.py
-|       `-- data_factory.py
-`-- tests/
-    |-- test_auth.py
-    |-- test_booking_api_client_unit.py
-    |-- test_booking_crud.py
-    |-- test_contract_validation.py
-    |-- test_data_factory_unit.py
-    `-- test_negative_cases.py
+`-- README.md
 ```
+
+## Coverage Areas
+
+- Auth token creation and invalid-credential handling
+- Booking create, read, update, and delete flows
+- Validation errors for malformed or incomplete payloads
+- Negative cases such as missing auth, unsupported methods, and malformed JSON
+- JSON-schema checks for auth, booking, validation, and public endpoints
+- Unit tests for request construction, auth caching, cleanup behavior, and test data
 
 ## Setup
 
-The root Gradle tasks `./gradlew pythonTest` and `./gradlew pythonQuality` will create and refresh `python-api-tests/.venv` automatically.
+Preferred from the repository root:
 
-If you want to run `pytest` directly from `python-api-tests/`, set up the virtual environment manually:
+```bash
+./gradlew pythonTest
+./gradlew pythonQuality
+```
+
+Those custom root tasks create and refresh `python-api-tests/.venv`
+automatically.
+
+If you want to run `pytest` directly from this directory:
 
 ```bash
 python -m venv .venv
@@ -86,31 +84,26 @@ pytest -m validation
 pytest -m contract
 ```
 
-`./gradlew pythonTest` is the preferred repository-level command because it uses the same virtual
-environment, requirements, pytest configuration, and JUnit report path as CI.
-
 ## Environment Variables
 
-- `AUTOMATION_IN_TESTING_BASE_URL`: base URL for the demo service, defaults to `https://automationintesting.online`
-- `AUTOMATION_IN_TESTING_USERNAME`: API auth username, defaults to `admin`
-- `AUTOMATION_IN_TESTING_PASSWORD`: API auth password, defaults to `password`
-- `AUTOMATION_IN_TESTING_TIMEOUT_SECONDS`: request timeout in seconds, defaults to `10`
-- `TEST_RUN_ID`: overrides the run-scoped test-data prefix
-- `TEST_WORKER_INDEX`: helps distribute unique generated data across workers
+- `AUTOMATION_IN_TESTING_BASE_URL`: defaults to `https://automationintesting.online`
+- `AUTOMATION_IN_TESTING_USERNAME`: defaults to `admin`
+- `AUTOMATION_IN_TESTING_PASSWORD`: defaults to `password`
+- `AUTOMATION_IN_TESTING_TIMEOUT_SECONDS`: defaults to `10`
+- `TEST_RUN_ID`: overrides the generated run identifier
+- `TEST_WORKER_INDEX`: helps isolate generated data across workers
 
 ## Reports
 
-`./gradlew pythonTest` writes the pytest JUnit report to:
+`./gradlew pythonTest` writes:
 
 ```text
 python-api-tests/reports/junit.xml
 ```
 
-## Design Notes
+## Notes
 
-- The integration tests run against a public demo service, so failures can still happen if that
-  service changes behavior or is temporarily unavailable.
-- Test data uses run-scoped identifiers and future booking dates to reduce collisions in shared
-  environments.
-- The mocked unit tests cover client request construction, auth-token caching, cleanup behavior, and
-  data-factory uniqueness without calling the live service.
+- The live integration tests run against a shared public demo service, so
+  transient failures are still possible.
+- Test data uses run-scoped identifiers and future dates to reduce collisions.
+- Cleanup is tracked for API-created bookings where the service allows it.

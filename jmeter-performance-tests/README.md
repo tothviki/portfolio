@@ -1,39 +1,38 @@
 # JMeter Performance Tests
 
-Executable JMeter performance testing examples.
+Executable JMeter-backed performance examples integrated into the Gradle
+portfolio build.
 
-This module demonstrates basic performance-test wiring through Gradle.
+This module uses Java tests to assemble and run lightweight JMeter scenarios
+programmatically against the public Automation in Testing service.
 
 ## Stack
-- JMeter
-- Java/Gradle
-- Gradle portfolio runner
 
-## Current Status
-This module is wired into the root Gradle build and now includes executable JMeter-based performance tests:
-- 2 executable scenarios
-- 14 total samples across both scenarios:
-  - `POST /api/auth/login`: 6 samples
-  - `GET /api/room`: 8 samples
+- Java
+- JMeter
+- JUnit 5
+- Gradle
 
 ## Scenarios
-- `POST /api/auth/login` submission load test
-- `GET /api/room` concurrent room catalog lookup test
+
+- `POST /api/auth/login` lightweight submission load
+- `GET /api/room` concurrent room-catalog lookup load
 
 ## Run
+
 From the repository root:
 
 ```bash
 ./gradlew :jmeter-performance-tests:test
 ```
 
-This runs the JMeter-backed performance tests in `src/test/java`.
+## Environment
 
-## Portfolio runner
-This module is included in:
+Set `AUTOMATION_IN_TESTING_BASE_URL` to target another deployment. The default
+is `https://automationintesting.online`.
 
-```bash
-./gradlew javaTest
-./gradlew additionalTest
-./gradlew portfolioFullTest
-```
+## Notes
+
+- The scenarios are defined in Java under `src/test/java` and executed through a
+  programmatic JMeter runner rather than `.jmx` files.
+- This module is included in `javaTest`, `additionalTest`, and `portfolioFullTest`.
